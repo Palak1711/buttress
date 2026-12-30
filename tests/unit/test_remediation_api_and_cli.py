@@ -235,3 +235,36 @@ def test_rest_api_remediation_preview_missing_finding_returns_404(repo_with_viol
     assert res.status_code == 404
     payload = json.loads(res.body.decode("utf-8"))
     assert payload["error"]["code"] == "NOT_FOUND"
+
+
+def test_cli_apply_yes_skips_unsafe_proposals(repo_with_violation: Path):
+    runner = CliRunner()
+
+    service_file = repo_with_violation / "src" / "pkg" / "service.py"
+
+    original_content = (
+        "import pkg.forbidden_module\n\n"
+        "def run():\n"
+        "    return pkg.forbidden_module.secret()\n"
+    )
+
+    service_file.write_text(original_content, encoding="utf-8")
+
+    # Preview the non-SAFE proposal
+    res = runner.invoke(
+        cli, ["--root", str(repo_with_violation), "fix", "--preview"]
+    )
+    assert res.exit_code == 0
+    assert "+    import pkg.forbidden_module" in res.output
+
+    # Attempt to apply the fix without explicit approval
+    res = runner.invoke(
+        cli, ["--root", str(repo_with_violation), "fix", "--apply", "-y"]
+    )
+
+    # Verify successful execution and safety gate activation
+    assert res.exit_code == 0
+    assert "Safety Gate" in res.output
+
+    # Verify that the non-SAFE fix was not applied
+    assert service_file.read_text(encoding="utf-8") == original_content

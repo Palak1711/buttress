@@ -246,7 +246,7 @@ def fix_cmd(
         review_required = plan.review_required_proposals
         safe_eligible = plan.safe_eligible_proposals
 
-        if review_required and all_mode:
+        if review_required:
             console.print(
                 f"\n[bold yellow]Safety Gate:[/bold yellow] Found {len(review_required)} proposal(s) with potential "
                 f"behavioral changes or requiring attention."
@@ -256,7 +256,7 @@ def fix_cmd(
 
             if yes:
                 console.print(
-                    "[bold yellow]Non-interactive Fix All: Applying only SAFE proposals to protect runtime behavior.[/bold yellow]"
+                    "[bold yellow]Non-interactive fix: Applying only SAFE proposals to protect runtime behavior.[/bold yellow]"
                 )
                 selected_proposals = list(safe_eligible)
                 if not selected_proposals:
