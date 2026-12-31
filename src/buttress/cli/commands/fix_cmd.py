@@ -77,7 +77,7 @@ err_console = Console(stderr=True)
     "-y",
     "--yes",
     is_flag=True,
-    help="Non-interactive mode; bypass interactive approval prompt.",
+    help="Non-interactive mode; auto-approve only SAFE proposals without prompting.",
 )
 @click.option(
     "--history",
